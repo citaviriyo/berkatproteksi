@@ -1,5 +1,9 @@
 node_modules
 .next
+*.tsbuildinfo
 .env
 .env.local
 .env.production
+
+.vercel
+.env*.local
