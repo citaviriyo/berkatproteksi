@@ -8,6 +8,7 @@ import { Brand, BrandLogo, ContactButton } from "@/components/brand";
 import { QuoteButton } from "@/components/quote-dialog";
 import { ServiceIcon } from "@/components/service-icons";
 import { SiteHeader } from "@/components/site-header";
+import { PageEffects } from "@/components/page-effects";
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 } from "@/components/ui/accordion";
@@ -93,7 +94,7 @@ function Packages() {
           const featured = plan.id === "comprehensive";
           const Icon = planIcons[plan.id];
           return (
-            <article key={plan.id} className={featured ? "plan-card featured" : "plan-card"}>
+            <article key={plan.id} id={`paket-${plan.id}`} tabIndex={-1} className={featured ? "plan-card featured" : "plan-card"}>
               <div className="flex items-center justify-between gap-2">
                 <span className="plan-icon"><Icon strokeWidth={1.85} aria-hidden /></span>
                 {featured && <span className="popular"><Star className="size-3.5 fill-current" aria-hidden />Paling Populer</span>}
@@ -271,7 +272,7 @@ function Footer() {
         </div>
         <div className="footer-bottom flex items-center justify-between gap-4">
           <p>© {new Date().getFullYear()} Berkat Proteksi</p>
-          <a href="#beranda" aria-label="Kembali ke atas"><ArrowUp className="size-5" aria-hidden /></a>
+          <a className="back-top" href="#beranda" aria-label="Kembali ke atas"><ArrowUp className="size-5" aria-hidden /></a>
         </div>
       </div>
     </footer>
@@ -283,6 +284,7 @@ export default function Home() {
     <>
       <a className="skip-link" href="#konten">Lewati ke konten utama</a>
       <SiteHeader />
+      <PageEffects />
       <main id="konten">
         <Hero />
         <Packages />

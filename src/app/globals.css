@@ -707,3 +707,111 @@ main h2 {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Navigation and page motion */
+.site-header { transition: box-shadow 220ms; }
+.site-header[data-scrolled] { box-shadow: 0 5px 24px #10182016; }
+.package-menu { position: relative; display: flex; align-items: center; flex-wrap: wrap; }
+.package-menu button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+}
+.package-menu button:is(:hover, [aria-expanded=true]),
+#pilihan-paket a:is(:hover, :focus-visible) { background: var(--tint); }
+.package-menu button svg { transition: rotate 200ms; }
+.package-menu button[aria-expanded=true] svg { rotate: 180deg; }
+#pilihan-paket {
+  position: absolute;
+  top: 100%;
+  left: -1rem;
+  min-width: 13rem;
+  background: var(--card);
+  padding: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 14px 35px #10182020;
+}
+#pilihan-paket a {
+  display: block;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.65rem;
+  font-size: 0.94rem;
+  font-weight: 550;
+}
+@media (width < 64rem) {
+  .package-menu .nav-link { flex: 1; }
+  .package-menu button { width: 44px; height: 44px; }
+  #pilihan-paket { position: static; width: 100%; box-shadow: none; }
+}
+.back-top {
+  position: fixed;
+  z-index: 30;
+  right: clamp(0.75rem, 2vw, 2rem);
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: 0 5px 20px #10182026;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 12px;
+  transition: opacity 200ms, translate 200ms, visibility 200ms;
+}
+.site-header[data-show-top] ~ footer .back-top {
+  visibility: visible;
+  opacity: 1;
+  translate: 0;
+}
+.footer-bottom .back-top:hover { background: var(--ink); }
+.plan-card { scroll-margin-top: 1.5rem; }
+.plan-card:is(:target, :focus-within) { outline: 2px solid var(--gold); outline-offset: 4px; }
+
+@keyframes enter-section {
+  from { opacity: 0; translate: 0 22px; }
+  to { opacity: 1; translate: 0; }
+}
+@keyframes open-menu {
+  from { opacity: 0; translate: 0 -8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-in { animation: enter-section 520ms cubic-bezier(.2,.75,.2,1) backwards; }
+  .reveal-in:nth-child(2) { animation-delay: 65ms; }
+  .reveal-in:nth-child(3) { animation-delay: 130ms; }
+  #pilihan-paket, .site-header nav[data-expanded=true] { animation: open-menu 180ms ease-out; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body { cursor: url("/cursor.svg") 2 2, auto; }
+  a { cursor: pointer; }
+  .action {
+    translate: var(--pull, 0 0);
+    transition-property: transform, translate, background-color, box-shadow, border-color;
+  }
+  .action-outline:hover { transform: translateY(-2px); }
+  .extension-icon, .services svg, .back-top svg { transition: transform 240ms; }
+  .extension-list li:hover .extension-icon, .services li:hover svg { transform: translateY(-4px) rotate(-5deg); }
+  .back-top:hover svg { transform: translateY(-3px); }
+  .plan-card {
+    position: relative;
+    isolation: isolate;
+    transition: transform 240ms ease-out, box-shadow 240ms, border-color 240ms;
+  }
+  .plan-card:hover {
+    transform: perspective(1100px) translateY(-5px) var(--tilt, rotateX(0deg));
+    border-color: var(--gold);
+    box-shadow: 0 18px 44px #10182020;
+  }
+  .plan-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(260px circle at var(--spot, 50% 50%), #ffcd2133, transparent);
+    opacity: 0;
+    transition: opacity 240ms;
+  }
+  .plan-card:hover::before { opacity: 1; }
+}

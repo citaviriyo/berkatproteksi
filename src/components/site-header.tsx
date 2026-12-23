@@ -1,6 +1,7 @@
 "use client";
 
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
+import { plans } from "@/lib/proteksi";
 import { useAnimate } from "framer-motion/mini";
 import { useTheme } from "next-themes";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -36,6 +37,9 @@ function ThemeToggle() {
 export function SiteHeader() {
   const [active, setActive] = useState("beranda");
   const [expanded, setExpanded] = useState(false);
+  const [packagesOpen, setPackagesOpen] = useState(false);
+  const packageMenu = useRef<HTMLDivElement>(null);
+  const packageToggle = useRef<HTMLButtonElement>(null);
   const [nav, animate] = useAnimate<HTMLElement>();
   const previous = useRef(active);
   const header = useRef<HTMLElement>(null);
@@ -49,7 +53,7 @@ export function SiteHeader() {
     if (!from || !to || from === to ||
       !window.matchMedia("(min-width: 64rem) and (prefers-reduced-motion: no-preference)").matches) return;
 
-    const delta = from.offsetLeft - to.offsetLeft;
+    const delta = from.getBoundingClientRect().left - to.getBoundingClientRect().left;
     const controls = animate(".nav-indicator", {
       transform: [`translateX(${delta}px) scaleX(${from.offsetWidth / to.offsetWidth})`, "translateX(0px) scaleX(1)"],
     }, { duration: 0.32, ease: [0.18, 0.95, 0.28, 1.08] });
@@ -69,6 +73,8 @@ export function SiteHeader() {
         current = "faq";
       }
       setActive(current);
+      header.current?.toggleAttribute("data-scrolled", window.scrollY > 12);
+      header.current?.toggleAttribute("data-show-top", window.scrollY > window.innerHeight * 0.7);
     }
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -80,18 +86,27 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    if (!expanded) return;
+    if (!expanded && !packagesOpen) return;
     function dismiss(event: Event) {
+      if (!packageMenu.current?.contains(event.target as Node)) setPackagesOpen(false);
       if (!header.current?.contains(event.target as Node)) setExpanded(false);
     }
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        if (packagesOpen) {
+          setPackagesOpen(false);
+          packageToggle.current?.focus();
+          return;
+        }
         setExpanded(false);
         toggle.current?.focus();
       }
     }
     const wide = window.matchMedia("(min-width: 64rem)");
-    const close = () => setExpanded(false);
+    const close = () => {
+      setExpanded(false);
+      setPackagesOpen(false);
+    };
     wide.addEventListener("change", close);
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("focusin", dismiss);
@@ -102,11 +117,14 @@ export function SiteHeader() {
       document.removeEventListener("focusin", dismiss);
       document.removeEventListener("keydown", onKey);
     };
-  }, [expanded]);
+  }, [expanded, packagesOpen]);
 
   return (
     <header className="site-header" ref={header} onClick={event => {
-      if ((event.target as Element).closest("a")) setExpanded(false);
+      if ((event.target as Element).closest("a")) {
+        setExpanded(false);
+        setPackagesOpen(false);
+      }
     }}>
       <div className="wrap flex h-full items-center justify-between gap-3">
         <Brand />
@@ -123,7 +141,8 @@ export function SiteHeader() {
           </Button>
         </div>
         <nav ref={nav} id="navigasi" aria-label="Navigasi utama" data-expanded={expanded}>
-          {links.map(([id, label]) => (
+          {links.map(([id, label]) => {
+            const link = (
             <a
               key={id} href={`#${id}`} className="nav-link"
               aria-current={active === id ? "location" : undefined}
@@ -131,7 +150,24 @@ export function SiteHeader() {
               {label}
               {active === id && <span className="nav-indicator" />}
             </a>
-          ))}
+            );
+            if (id !== "paket") return link;
+            return (
+              <div key={id} ref={packageMenu} className="package-menu">
+                {link}
+                <button type="button" ref={packageToggle} aria-label="Daftar paket asuransi"
+                  aria-expanded={packagesOpen} aria-controls="pilihan-paket"
+                  onClick={() => setPackagesOpen(!packagesOpen)}>
+                  <ChevronDown size={17} aria-hidden />
+                </button>
+                <div id="pilihan-paket" hidden={!packagesOpen}>
+                  {plans.map(plan => (
+                    <a key={plan.id} href={`#paket-${plan.id}`}>{plan.name}</a>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
           <ContactButton className="mt-3 sm:hidden" />
         </nav>
       </div>
